@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Users, UserPlus, Phone, Mail, Calendar, ClipboardList, CalendarClock, AlertCircle, CheckCircle2, Sun, Moon, Edit2, Trash2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Users, UserPlus, Phone, Mail, Calendar, ClipboardList, CalendarClock, AlertCircle, CheckCircle2, Edit2, Trash2 } from 'lucide-react';
 
 function App() {
   const [leads, setLeads] = useState(() => {
@@ -20,26 +20,9 @@ function App() {
   const [errors, setErrors] = useState({});
   const [showSuccess, setShowSuccess] = useState(false);
 
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const saved = localStorage.getItem('theme');
-    if (saved !== null) {
-      return saved === 'dark';
-    }
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
-
   useEffect(() => {
     localStorage.setItem('leads', JSON.stringify(leads));
   }, [leads]);
-
-  useEffect(() => {
-    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
-    if (isDarkMode) {
-      document.body.classList.remove('light-mode');
-    } else {
-      document.body.classList.add('light-mode');
-    }
-  }, [isDarkMode]);
 
   const validateField = (name, value) => {
     let error = '';
@@ -50,7 +33,7 @@ function App() {
           error = 'This field is required';
         }
         break;
-      case 'email':
+      case 'email': {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!value.trim()) {
           error = 'This field is required';
@@ -58,6 +41,7 @@ function App() {
           error = 'Enter a valid email address';
         }
         break;
+      }
       case 'phone':
         if (!value.trim()) {
           error = 'This field is required';
@@ -219,13 +203,7 @@ function App() {
     <div className="container">
       <div className="header">
         <h1><Users className="text-primary" /> Lead Management Dashboard</h1>
-        <button 
-          onClick={() => setIsDarkMode(!isDarkMode)} 
-          className="theme-toggle"
-          aria-label="Toggle theme"
-        >
-          {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
+
       </div>
 
       <aside className="sidebar">
@@ -437,8 +415,7 @@ function App() {
           ) : (
             <div className="lead-list">
               {otherLeads.map(lead => {
-                const past = isPast(lead.followUpDate);
-                const upcoming = lead.followUpDate && !past && !isToday(lead.followUpDate);
+                 const past = isPast(lead.followUpDate);
                 
                 return (
                   <div key={lead.id} className={`lead-item ${past ? 'row-overdue' : ''}`}>
