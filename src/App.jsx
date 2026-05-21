@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Users, UserPlus, Phone, Mail, Calendar, ClipboardList, CalendarClock, AlertCircle, CheckCircle2, Edit2, Trash2 } from 'lucide-react';
+import { Users, UserPlus, Phone, Mail, Calendar, ClipboardList, CalendarClock, AlertCircle, CheckCircle2, Sun, Moon, Edit2, Trash2 } from 'lucide-react';
+import { validateLeadForm } from './utils/validation';
 
 function App() {
   const [leads, setLeads] = useState(() => {
@@ -18,90 +19,64 @@ function App() {
 
   const [editingLeadId, setEditingLeadId] = useState(null);
   const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
   const [showSuccess, setShowSuccess] = useState(false);
+
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    const saved = localStorage.getItem('theme');
+    if (saved !== null) {
+      return saved === 'dark';
+    }
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
 
   useEffect(() => {
     localStorage.setItem('leads', JSON.stringify(leads));
   }, [leads]);
 
-  const validateField = (name, value) => {
-    let error = '';
-    
-    switch (name) {
-      case 'name':
-        if (!value.trim()) {
-          error = 'This field is required';
-        }
-        break;
-      case 'email': {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!value.trim()) {
-          error = 'This field is required';
-        } else if (!emailRegex.test(value.trim())) {
-          error = 'Enter a valid email address';
-        }
-        break;
-      }
-      case 'phone':
-        if (!value.trim()) {
-          error = 'This field is required';
-        } else if (!/^\d{10}$/.test(value.trim())) {
-          error = 'Enter a valid 10-digit phone number';
-        }
-        break;
-      case 'followUpDate':
-        if (!value) {
-          error = 'This field is required';
-        } else {
-          const [year, month, day] = value.split('-');
-          const selectedDate = new Date(year, month - 1, day);
-          selectedDate.setHours(0, 0, 0, 0);
-          const today = new Date();
-          today.setHours(0, 0, 0, 0);
-          if (selectedDate < today) {
-            error = 'Past dates are not allowed';
-          }
-        }
-        break;
-      default:
-        break;
+  useEffect(() => {
+    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+    if (isDarkMode) {
+      document.body.classList.remove('light-mode');
+    } else {
+      document.body.classList.add('light-mode');
     }
-    
-    setErrors(prev => ({ ...prev, [name]: error }));
-    return error === '';
+  }, [isDarkMode]);
+
+
+
+  // Triggers validation on focus-out / blur
+  const handleBlur = (name) => {
+    setTouched(prev => ({ ...prev, [name]: true }));
+    const validationErrors = validateLeadForm(formData);
+    setErrors(prev => ({ ...prev, [name]: validationErrors[name] || '' }));
   };
 
+  // Checks if the submit button should be enabled
   const isFormValid = () => {
-    const isNameValid = formData.name.trim().length > 0;
-    const isPhoneValid = /^\d{10}$/.test(formData.phone.trim());
-    const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim());
-    
-    let isDateValid = false;
-    if (formData.followUpDate) {
-      const [year, month, day] = formData.followUpDate.split('-');
-      const selectedDate = new Date(year, month - 1, day);
-      selectedDate.setHours(0, 0, 0, 0);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      isDateValid = selectedDate >= today;
-    }
-
-    return isNameValid && isPhoneValid && isEmailValid && isDateValid && Object.values(errors).every(err => !err);
+    const validationErrors = validateLeadForm(formData);
+    return Object.keys(validationErrors).length === 0;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    // Final validation and sanitization
-    const isNameValid = validateField('name', formData.name);
-    const isEmailValid = validateField('email', formData.email);
-    const isPhoneValid = validateField('phone', formData.phone);
-    const isDateValid = validateField('followUpDate', formData.followUpDate);
+    const validationErrors = validateLeadForm(formData);
+    const hasErrors = Object.keys(validationErrors).length > 0;
 
-    if (!isNameValid || !isEmailValid || !isPhoneValid || !isDateValid) return;
+    if (hasErrors) {
+      // Mark all fields as touched to display validation feedback
+      const allTouched = {};
+      Object.keys(formData).forEach(key => {
+        allTouched[key] = true;
+      });
+      setTouched(allTouched);
+      setErrors(validationErrors);
+      return;
+    }
 
     const sanitizedData = {
-      name: formData.name.trim(),
+      name: formData.name.trim().replace(/\s+/g, ' '),
       email: formData.email.trim(),
       phone: formData.phone.trim(),
       note: formData.note.trim(),
@@ -121,8 +96,10 @@ function App() {
       setLeads([...leads, newLead]);
     }
 
+    // Reset Form
     setFormData({ name: '', email: '', phone: '', note: '', followUpDate: '', status: 'Interested' });
     setErrors({});
+    setTouched({});
     
     // Show success feedback
     setShowSuccess(true);
@@ -140,6 +117,7 @@ function App() {
       status: lead.status || 'Interested'
     });
     setErrors({});
+    setTouched({});
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -149,26 +127,44 @@ function App() {
       if (editingLeadId === id) {
         setEditingLeadId(null);
         setFormData({ name: '', email: '', phone: '', note: '', followUpDate: '', status: 'Interested' });
+        setErrors({});
+        setTouched({});
       }
     }
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-    validateField(name, value);
+    let processedValue = value;
+
+    if (name === 'phone') {
+      // Physically block non-numeric values and limit input length to 10 digits
+      processedValue = value.replace(/\D/g, '').slice(0, 10);
+    }
+
+    const newFormData = { ...formData, [name]: processedValue };
+    setFormData(newFormData);
+
+    // Reactive validation if the field has been touched or has an active error
+    if (touched[name] || errors[name]) {
+      const validationErrors = validateLeadForm(newFormData);
+      setErrors(prev => ({ ...prev, [name]: validationErrors[name] || '' }));
+    }
   };
 
   const cancelEdit = () => {
     setEditingLeadId(null);
     setFormData({ name: '', email: '', phone: '', note: '', followUpDate: '', status: 'Interested' });
     setErrors({});
+    setTouched({});
   };
 
   // Helper to format date
   const formatDate = (dateString) => {
     if (!dateString) return 'No follow-up set';
-    return new Date(dateString).toLocaleDateString('en-US', {
+    // split by '-' and use new Date(year, month - 1, day) to avoid timezone discrepancies
+    const [year, month, day] = dateString.split('-');
+    return new Date(year, month - 1, day).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric'
@@ -199,15 +195,67 @@ function App() {
   const todaysFollowUps = leads.filter(lead => lead.followUpDate && isToday(lead.followUpDate));
   const otherLeads = leads.filter(lead => !lead.followUpDate || !isToday(lead.followUpDate));
 
+  // Get dynamic dates for min attribute
+  const todayString = new Date().toISOString().split('T')[0];
+
   return (
     <div className="container">
       <div className="header">
         <h1><Users className="text-primary" /> Lead Management Dashboard</h1>
+        <button 
+          onClick={() => setIsDarkMode(!isDarkMode)} 
+          className="theme-toggle"
+          aria-label="Toggle theme"
+        >
+          {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+        </button>
+      </div>
 
+      {/* CRM Dynamic Stats Cards Dashboard */}
+      <div className="stats-dashboard">
+        <div className="stats-card">
+          <div className="stats-icon-wrapper text-primary">
+            <Users size={20} />
+          </div>
+          <div className="stats-info">
+            <div className="stats-value">{leads.length}</div>
+            <div className="stats-label">Total Leads</div>
+          </div>
+        </div>
+
+        <div className="stats-card">
+          <div className="stats-icon-wrapper text-warning">
+            <CalendarClock size={20} />
+          </div>
+          <div className="stats-info">
+            <div className="stats-value">{todaysFollowUps.length}</div>
+            <div className="stats-label">Today's Follow-ups</div>
+          </div>
+        </div>
+
+        <div className="stats-card">
+          <div className="stats-icon-wrapper text-info">
+            <UserPlus size={20} />
+          </div>
+          <div className="stats-info">
+            <div className="stats-value">{leads.filter(l => l.status === 'Interested').length}</div>
+            <div className="stats-label">Interested Leads</div>
+          </div>
+        </div>
+
+        <div className="stats-card">
+          <div className="stats-icon-wrapper text-success">
+            <CheckCircle2 size={20} />
+          </div>
+          <div className="stats-info">
+            <div className="stats-value">{leads.filter(l => l.status === 'Converted').length}</div>
+            <div className="stats-label">Converted Leads</div>
+          </div>
+        </div>
       </div>
 
       <aside className="sidebar">
-        <div className="card">
+        <div className="card form-card">
           <h2 className="card-title">
             <UserPlus size={20} /> {editingLeadId ? 'Update Lead' : 'Add New Lead'}
           </h2>
@@ -218,20 +266,20 @@ function App() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate>
             <div className="form-group">
               <label htmlFor="name">Full Name *</label>
               <input
                 type="text"
                 id="name"
                 name="name"
-                className={`form-input ${errors.name ? 'invalid' : ''} ${!errors.name && formData.name ? 'valid' : ''}`}
+                className={`form-input ${touched.name && errors.name ? 'invalid' : ''} ${touched.name && !errors.name && formData.name ? 'valid' : ''}`}
                 placeholder="e.g. Jane Doe"
                 value={formData.name}
                 onChange={handleChange}
-                onBlur={(e) => validateField('name', e.target.value)}
+                onBlur={() => handleBlur('name')}
               />
-              {errors.name && (
+              {touched.name && errors.name && (
                 <span className="error-message">
                   <AlertCircle size={12} /> {errors.name}
                 </span>
@@ -244,13 +292,13 @@ function App() {
                 type="email"
                 id="email"
                 name="email"
-                className={`form-input ${errors.email ? 'invalid' : ''} ${!errors.email && formData.email ? 'valid' : ''}`}
+                className={`form-input ${touched.email && errors.email ? 'invalid' : ''} ${touched.email && !errors.email && formData.email ? 'valid' : ''}`}
                 placeholder="e.g. jane@example.com"
                 value={formData.email}
                 onChange={handleChange}
-                onBlur={(e) => validateField('email', e.target.value)}
+                onBlur={() => handleBlur('email')}
               />
-              {errors.email && (
+              {touched.email && errors.email && (
                 <span className="error-message">
                   <AlertCircle size={12} /> {errors.email}
                 </span>
@@ -263,13 +311,13 @@ function App() {
                 type="tel"
                 id="phone"
                 name="phone"
-                className={`form-input ${errors.phone ? 'invalid' : ''} ${!errors.phone && formData.phone ? 'valid' : ''}`}
+                className={`form-input ${touched.phone && errors.phone ? 'invalid' : ''} ${touched.phone && !errors.phone && formData.phone ? 'valid' : ''}`}
                 placeholder="10-digit mobile number"
                 value={formData.phone}
                 onChange={handleChange}
-                onBlur={(e) => validateField('phone', e.target.value)}
+                onBlur={() => handleBlur('phone')}
               />
-              {errors.phone && (
+              {touched.phone && errors.phone && (
                 <span className="error-message">
                   <AlertCircle size={12} /> {errors.phone}
                 </span>
@@ -297,12 +345,13 @@ function App() {
                 type="date"
                 id="followUpDate"
                 name="followUpDate"
-                className={`form-input ${errors.followUpDate ? 'invalid' : ''} ${!errors.followUpDate && formData.followUpDate ? 'valid' : ''}`}
+                min={todayString}
+                className={`form-input ${touched.followUpDate && errors.followUpDate ? 'invalid' : ''} ${touched.followUpDate && !errors.followUpDate && formData.followUpDate ? 'valid' : ''}`}
                 value={formData.followUpDate}
                 onChange={handleChange}
-                onBlur={(e) => validateField('followUpDate', e.target.value)}
+                onBlur={() => handleBlur('followUpDate')}
               />
-              {errors.followUpDate && (
+              {touched.followUpDate && errors.followUpDate && (
                 <span className="error-message">
                   <AlertCircle size={12} /> {errors.followUpDate}
                 </span>
@@ -310,16 +359,28 @@ function App() {
             </div>
             
             <div className="form-group">
-              <label htmlFor="note">Notes</label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <label htmlFor="note" style={{ margin: 0 }}>Notes</label>
+                <span style={{ fontSize: '0.725rem', fontWeight: 500, color: formData.note.length >= 450 ? 'var(--danger)' : 'var(--text-secondary)' }}>
+                  {formData.note.length} / 500 chars
+                </span>
+              </div>
               <textarea
                 id="note"
                 name="note"
-                className="form-input"
-                placeholder="Enter any details..."
+                className={`form-input ${touched.note && errors.note ? 'invalid' : ''}`}
+                placeholder="Enter any notes..."
                 rows="4"
+                maxLength="500"
                 value={formData.note}
                 onChange={handleChange}
+                onBlur={() => handleBlur('note')}
               ></textarea>
+              {touched.note && errors.note && (
+                <span className="error-message">
+                  <AlertCircle size={12} /> {errors.note}
+                </span>
+              )}
             </div>
             
             <div style={{ display: 'flex', gap: '10px' }}>
@@ -368,16 +429,18 @@ function App() {
               {todaysFollowUps.map(lead => (
                 <div key={lead.id} className="lead-item">
                   <div className="lead-header">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div className="lead-header-info">
                       <div className="lead-name">{lead.name}</div>
                       {lead.status && <span className={`badge-status status-${lead.status.replace(/\s+/g, '-').toLowerCase()}`}>{lead.status}</span>}
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div className="lead-header-actions">
                       <div className="badge today">
                         <Calendar size={12} /> Today
                       </div>
-                      <button className="icon-btn edit-btn" onClick={() => handleEdit(lead)} title="Edit"><Edit2 size={16} /></button>
-                      <button className="icon-btn delete-btn" onClick={() => handleDelete(lead.id)} title="Delete"><Trash2 size={16} /></button>
+                      <div className="lead-action-buttons">
+                        <button className="icon-btn edit-btn" onClick={() => handleEdit(lead)} title="Edit"><Edit2 size={16} /></button>
+                        <button className="icon-btn delete-btn" onClick={() => handleDelete(lead.id)} title="Delete"><Trash2 size={16} /></button>
+                      </div>
                     </div>
                   </div>
                   <div className="lead-phone">
@@ -420,18 +483,20 @@ function App() {
                 return (
                   <div key={lead.id} className={`lead-item ${past ? 'row-overdue' : ''}`}>
                     <div className="lead-header">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div className="lead-header-info">
                         <div className="lead-name">{lead.name}</div>
                         {lead.status && <span className={`badge-status status-${lead.status.replace(/\s+/g, '-').toLowerCase()}`}>{lead.status}</span>}
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div className="lead-header-actions">
                         {lead.followUpDate && (
                           <div className={`badge ${past ? 'past' : 'upcoming'}`}>
                             <Calendar size={12} /> {formatDate(lead.followUpDate)}
                           </div>
                         )}
-                        <button className="icon-btn edit-btn" onClick={() => handleEdit(lead)} title="Edit"><Edit2 size={16} /></button>
-                        <button className="icon-btn delete-btn" onClick={() => handleDelete(lead.id)} title="Delete"><Trash2 size={16} /></button>
+                        <div className="lead-action-buttons">
+                          <button className="icon-btn edit-btn" onClick={() => handleEdit(lead)} title="Edit"><Edit2 size={16} /></button>
+                          <button className="icon-btn delete-btn" onClick={() => handleDelete(lead.id)} title="Delete"><Trash2 size={16} /></button>
+                        </div>
                       </div>
                     </div>
                     <div className="lead-phone">
