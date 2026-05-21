@@ -23,6 +23,7 @@ A professional, high-performance **Lead Management CRM** built with **React** an
 
 - **Custom Glassmorphism Design**: Semi-transparent, blur-backed cards layered over a deep navy blue abstract background.
 - **Micro-Animations**: Smooth, bouncy hover effects (`cubic-bezier`) that make cards and buttons physically lift off the page.
+- **Theme Support**: Integrated dark/light mode toggle adapting to user preferences.
 
 ## 🔄 CRM Workflow Architecture
 
