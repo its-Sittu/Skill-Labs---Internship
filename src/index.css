@@ -634,3 +634,551 @@ body {
     justify-content: space-between;
   }
 }
+
+/* --- LOGIN SCREEN STYLING --- */
+.login-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.35)), 
+                    url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=80');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 410px; /* Wider card width */
+  background: rgba(255, 255, 255, 0.08); /* Frosted white glass */
+  backdrop-filter: blur(25px) saturate(180%);
+  -webkit-backdrop-filter: blur(25px) saturate(180%);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+  padding: 1.75rem 2.5rem; /* Vertically shorter padding, horizontally wider padding */
+  border: 1px solid rgba(255, 255, 255, 0.12); /* Subtle borders */
+  position: relative;
+  overflow: hidden;
+  animation: loginCardIntro 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: all 0.3s ease;
+}
+
+.login-card:hover {
+  box-shadow: 0 30px 65px rgba(255, 255, 255, 0.05), 0 30px 60px rgba(0, 0, 0, 0.4);
+  transform: none;
+}
+
+.login-card-title {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 1.25rem; /* Reduced margin to make card vertically shorter */
+  letter-spacing: 0.05em;
+}
+
+/* Custom underline inputs for login screen */
+.login-card .form-group {
+  margin-bottom: 1.25rem; /* Reduced margin to make card vertically shorter */
+  position: relative;
+}
+
+.login-card .form-group label {
+  color: rgba(255, 255, 255, 0.7) !important;
+  font-weight: 500;
+  font-size: 0.85rem;
+  padding-left: 0.25rem;
+  margin-bottom: 0.25rem;
+  display: block;
+}
+
+.login-card .form-input {
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
+  padding: 0.5rem 2.25rem 0.5rem 0.25rem !important; /* Left padding is clear, right padding is for icon */
+  color: #ffffff !important;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.login-card .form-input::placeholder {
+  color: rgba(255, 255, 255, 0.35) !important;
+}
+
+.login-card .form-input:focus,
+.login-card .form-input:not(:placeholder-shown) {
+  background: transparent !important;
+  border-bottom: 2px solid #ffffff !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+.login-card .form-input.invalid {
+  border-bottom: 2px solid var(--danger) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Right-side icon position for underline textboxes */
+.login-card .input-icon-right {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.65rem;
+  color: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+/* Checkbox remember me */
+.remember-me-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+  margin: 1.25rem 0;
+}
+
+.remember-me-checkbox {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Clean rectangular gradient button */
+.login-card .btn {
+  background: linear-gradient(to right, #4f46e5, #06b6d4) !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  font-size: 0.95rem !important;
+  border: none !important;
+  padding: 0.75rem 1.5rem !important;
+  box-shadow: 0 4px 15px rgba(79, 70, 229, 0.25) !important;
+  transition: all 0.3s ease !important;
+  margin-top: 1.5rem !important;
+}
+
+.login-card .btn:hover:not(:disabled) {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4) !important;
+  opacity: 0.95;
+}
+
+.login-card .btn:active:not(:disabled) {
+  transform: translateY(1px) !important;
+}
+
+.login-card .btn:disabled {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: rgba(255, 255, 255, 0.3) !important;
+  box-shadow: none !important;
+}
+
+@keyframes loginCardIntro {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.login-subtitle {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.25rem;
+  border-radius: 30px;
+  margin-bottom: 2rem;
+  border: none; /* Removed tabs border */
+}
+
+.login-tab-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.65rem;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.login-tab-btn.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: none; /* Removed active tab border outline */
+}
+
+.divider-container {
+  display: flex;
+  align-items: center;
+  margin: 1.15rem 0; /* Reduced margin to make card vertically shorter */
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.divider-container::before,
+.divider-container::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.divider-container::before { margin-right: 1rem; }
+.divider-container::after { margin-left: 1rem; }
+
+.google-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1.5rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: none; /* Removed Google button border */
+  color: #ffffff;
+  border-radius: 30px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow-sm);
+}
+
+.google-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md), 0 0 10px rgba(255, 255, 255, 0.05);
+}
+
+.google-btn:active {
+  transform: translateY(1px);
+}
+
+.guest-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: none; /* Removed Guest dashed border */
+  color: rgba(255, 255, 255, 0.55);
+  border-radius: 30px;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 1rem;
+}
+
+.guest-btn:hover {
+  color: #ffd0b9;
+  background: rgba(255, 208, 185, 0.08);
+  box-shadow: 0 0 10px rgba(255, 208, 185, 0.05);
+}
+
+/* --- GOOGLE POPUP MODAL --- */
+.google-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.google-modal {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  color: #202124;
+  border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.25);
+  overflow: hidden;
+  font-family: 'Roboto', 'Outfit', sans-serif;
+  animation: modalScaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes modalScaleUp {
+  from { transform: scale(0.9) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.google-modal-header {
+  padding: 2.25rem 2.25rem 1.5rem 2.25rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.google-logo-svg {
+  height: 28px;
+  margin-bottom: 1rem;
+}
+
+.google-modal-title {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #202124;
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.google-modal-subtitle {
+  font-size: 0.95rem;
+  color: #5f6368;
+}
+
+.google-account-list {
+  border-top: 1px solid #dadce0;
+  border-bottom: 1px solid #dadce0;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.google-account-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2.25rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+}
+
+.google-account-item:hover {
+  background-color: #f7f8f9;
+}
+
+.google-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.google-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.google-account-info {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.google-account-name {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #3c4043;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.google-account-email {
+  font-size: 0.8rem;
+  color: #5f6368;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.google-use-another {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2.25rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  color: #1a73e8;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  width: 100%;
+}
+
+.google-use-another:hover {
+  background-color: #f7f8f9;
+}
+
+.google-modal-footer {
+  padding: 1.5rem 2.25rem;
+  font-size: 0.75rem;
+  color: #70757a;
+  line-height: 1.4;
+}
+
+.google-modal-footer a {
+  color: #1a73e8;
+  text-decoration: none;
+}
+
+.google-modal-footer a:hover {
+  text-decoration: underline;
+}
+
+.google-loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  z-index: 10;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.google-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3.5px solid #f3f3f3;
+  border-top: 3.5px solid #1a73e8;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* --- DASHBOARD AUTH HEADER STUFF --- */
+.user-profile-widget {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--item-bg);
+  padding: 0.35rem 0.75rem 0.35rem 0.35rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+}
+
+.user-avatar-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  color: white;
+  font-weight: 600;
+  font-size: 0.875rem;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.user-avatar-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name-text {
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.user-type-tag {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  line-height: 1.1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.user-type-tag.google {
+  color: #34d399; /* converted/success-like color */
+}
+
+.logout-action-btn {
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.logout-action-btn:hover {
+  background: rgba(244, 63, 94, 0.1);
+  color: var(--danger);
+  transform: scale(1.05);
+}
+
+.logout-action-btn:active {
+  transform: scale(0.95);
+}
